@@ -1,0 +1,383 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>خانه | پنل مدیریتی</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#edf4fb;color:#183451;font-family:Tahoma}
+header{background:#1675c5;color:white;padding:22px;text-align:center;font-size:25px}
+.container{display:flex;min-height:100vh}
+aside{width:220px;background:white;padding:14px}
+aside button{width:100%;padding:13px;margin:5px 0;border:0;border-radius:9px;background:#e6f2ff;color:#145c9b;cursor:pointer;font-size:14px}
+main{flex:1;padding:22px}
+.page{display:none}
+.page.active{display:block}
+.card{background:white;padding:20px;border-radius:14px;margin-bottom:15px;box-shadow:0 3px 12px #d5e3f1}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}
+input,textarea{width:100%;padding:12px;margin:7px 0;border:1px solid #b9d3eb;border-radius:8px;font-family:Tahoma}
+.action{background:#1675c5;color:white;border:0;border-radius:8px;padding:11px 16px;cursor:pointer;margin:5px}
+.danger{background:#d94b4b;color:white;border:0;padding:8px;border-radius:7px;cursor:pointer}
+li{padding:10px;border-bottom:1px solid #e5edf5}
+.calc{max-width:320px;background:#dceeff;padding:15px;border-radius:14px}
+.calc input{text-align:left;font-size:23px;background:white}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.keys button{padding:15px;border:0;border-radius:8px;background:white;font-size:18px;cursor:pointer}
+.result{color:#087c50;font-weight:bold}
+small{color:#61788c}
+@media(max-width:650px){
+.container{display:block}
+aside{width:100%;display:grid;grid-template-columns:repeat(2,1fr)}
+main{padding:12px}
+}
+</style>
+</head>
+<body>
+
+<header>🏠 خانه | پنل مدیریتی من</header>
+
+<div class="container">
+<aside>
+<button onclick="showPage('home')">🏠 داشبورد</button>
+<button onclick="showPage('profile')">👤 پروفایل</button>
+<button onclick="showPage('calendar')">📅 تقویم</button>
+<button onclick="showPage('money')">💰 مدیریت مالی</button>
+<button onclick="showPage('accounting')">📊 حسابداری</button>
+<button onclick="showPage('invoice')">🧾 فاکتورها</button>
+<button onclick="showPage('notes')">📝 یادداشت‌ها</button>
+<button onclick="showPage('calculator')">🧮 ماشین‌حساب</button>
+<button onclick="showPage('meetings')">🤝 جلسه‌گذاری</button>
+<button onclick="showPage('fines')">⚠️ جریمه‌ها</button>
+<button onclick="showPage('settings')">⚙️ تنظیمات</button>
+</aside>
+
+<main>
+
+<section id="home" class="page active">
+<h2>🏠 داشبورد اصلی</h2>
+<div class="cards">
+<div class="card">💰 موجودی مالی<h2 id="total">۰</h2></div>
+<div class="card">🧾 تعداد فاکتورها<h2 id="invoiceCount">۰</h2></div>
+<div class="card">📝 یادداشت‌ها<h2 id="noteCount">۰</h2></div>
+<div class="card">🤝 جلسات<h2 id="meetingCount">۰</h2></div>
+<div class="card">⚠️ جریمه‌های پرداخت‌نشده<h2 id="unpaidCount">۰</h2></div>
+</div>
+</section>
+
+<section id="profile" class="page">
+<h2>👤 پروفایل من</h2>
+<div class="card">
+<input id="username" placeholder="نام من">
+<input id="job" placeholder="شغل من">
+<button class="action" onclick="saveProfile()">ذخیره پروفایل</button>
+<p id="profileResult"></p>
+</div>
+</section>
+
+<section id="calendar" class="page">
+<h2>📅 تقویم مدیریتی</h2>
+<div class="card">
+<input id="eventDate" type="date">
+<input id="eventName" placeholder="نام برنامه">
+<button class="action" onclick="addEvent()">ثبت برنامه</button>
+<ul id="events"></ul>
+</div>
+</section>
+
+<section id="money" class="page">
+<h2>💰 مدیریت مالی</h2>
+<div class="card">
+<input id="amount" type="number" placeholder="مبلغ">
+<button class="action" onclick="addMoney('in')">ثبت درآمد</button>
+<button class="action" onclick="addMoney('out')">ثبت هزینه</button>
+<p id="moneyResult" class="result"></p>
+</div>
+</section>
+
+<section id="accounting" class="page">
+<h2>📊 حسابداری</h2>
+<div class="card">
+<ul id="transactions"></ul>
+</div>
+</section>
+
+<section id="invoice" class="page">
+<h2>🧾 مدیریت فاکتورها</h2>
+<div class="card">
+<input id="invoiceName" placeholder="نام فاکتور">
+<input id="invoiceAmount" type="number" placeholder="مبلغ فاکتور">
+<button class="action" onclick="addInvoice()">ثبت فاکتور</button>
+<ul id="invoices"></ul>
+</div>
+</section>
+
+<section id="notes" class="page">
+<h2>📝 یادداشت‌ها</h2>
+<div class="card">
+<textarea id="noteText" placeholder="یادداشت خود را بنویس"></textarea>
+<button class="action" onclick="addNote()">ذخیره یادداشت</button>
+<ul id="notesList"></ul>
+</div>
+</section>
+
+<section id="calculator" class="page">
+<h2>🧮 ماشین‌حساب</h2>
+<div class="calc">
+<input id="display" readonly placeholder="۰">
+<div class="keys">
+<button onclick="clearCalc()">C</button>
+<button onclick="delCalc()">⌫</button>
+<button onclick="press('/')">÷</button>
+<button onclick="press('*')">×</button>
+<button onclick="press('7')">7</button>
+<button onclick="press('8')">8</button>
+<button onclick="press('9')">9</button>
+<button onclick="press('-')">−</button>
+<button onclick="press('4')">4</button>
+<button onclick="press('5')">5</button>
+<button onclick="press('6')">6</button>
+<button onclick="press('+')">+</button>
+<button onclick="press('1')">1</button>
+<button onclick="press('2')">2</button>
+<button onclick="press('3')">3</button>
+<button onclick="calculate()">=</button>
+<button onclick="press('0')">0</button>
+<button onclick="press('.')">.</button>
+</div>
+</div>
+</section>
+
+<section id="meetings" class="page">
+<h2>🤝 جلسه‌گذاری</h2>
+<div class="card">
+<input id="meetingTitle" placeholder="عنوان جلسه">
+<input id="meetingPerson" placeholder="نام شخص یا شرکت">
+<input id="meetingDate" type="date">
+<input id="meetingTime" type="time">
+<textarea id="meetingDescription" placeholder="موضوع و توضیحات جلسه"></textarea>
+<button class="action" onclick="addMeeting()">ثبت جلسه</button>
+</div>
+<div class="card">
+<h3>📋 فهرست جلسات</h3>
+<ul id="meetingsList"></ul>
+</div>
+</section>
+
+<section id="fines" class="page">
+<h2>⚠️ مدیریت جریمه‌ها</h2>
+<div class="card">
+<input id="finePerson" placeholder="نام شخص">
+<input id="fineAmount" type="number" placeholder="مبلغ جریمه">
+<input id="fineReason" placeholder="دلیل جریمه">
+<input id="fineDate" type="date">
+<button class="action" onclick="addFine()">ثبت جریمه</button>
+</div>
+<div class="card">
+<h3>📋 فهرست جریمه‌ها</h3>
+<p>مجموع جریمه‌های پرداخت‌نشده: <b id="unpaidTotal">۰</b></p>
+<ul id="finesList"></ul>
+</div>
+</section>
+
+<section id="settings" class="page">
+<h2>⚙️ تنظیمات</h2>
+<div class="card">
+<p>به پنل مدیریتی خانه خوش آمدی!</p>
+<button class="action" onclick="changeColor()">تغییر رنگ سایت</button>
+</div>
+</section>
+
+</main>
+</div>
+
+<script>
+let balance=0;
+let transactions=[];
+let invoices=[];
+let notes=[];
+let events=[];
+let meetings=[];
+let fines=[];
+
+function showPage(id){
+document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+}
+
+function update(){
+document.getElementById('total').innerText=balance.toLocaleString('fa-IR');
+document.getElementById('invoiceCount').innerText=invoices.length;
+document.getElementById('noteCount').innerText=notes.length;
+document.getElementById('meetingCount').innerText=meetings.length;
+document.getElementById('unpaidCount').innerText=fines.filter(f=>!f.paid).length;
+document.getElementById('unpaidTotal').innerText=
+fines.filter(f=>!f.paid).reduce((s,f)=>s+f.amount,0).toLocaleString('fa-IR');
+renderList('transactions',transactions);
+renderList('invoices',invoices);
+renderList('notesList',notes);
+renderList('events',events);
+renderMeetings();
+renderFines();
+}
+
+function renderList(id,items){
+let list=document.getElementById(id);
+list.innerHTML='';
+items.forEach((item,index)=>{
+let li=document.createElement('li');
+let span=document.createElement('span');
+span.textContent=item;
+li.appendChild(span);
+let btn=document.createElement('button');
+btn.className='danger';
+btn.textContent='حذف';
+btn.onclick=()=>{
+items.splice(index,1);
+update();
+};
+li.appendChild(btn);
+list.appendChild(li);
+});
+}
+
+function addMoney(type){
+let amount=Number(document.getElementById('amount').value);
+if(!amount||amount<=0)return alert('مبلغ درست وارد کن');
+balance+=type==='in'?amount:-amount;
+transactions.push((type==='in'?'درآمد: ':'هزینه: ')+amount.toLocaleString('fa-IR'));
+document.getElementById('moneyResult').innerText='موجودی: '+balance.toLocaleString('fa-IR');
+document.getElementById('amount').value='';
+update();
+}
+
+function addInvoice(){
+let name=document.getElementById('invoiceName').value.trim();
+let amount=Number(document.getElementById('invoiceAmount').value);
+if(!name||amount<=0)return alert('اطلاعات فاکتور را کامل کن');
+invoices.push(name+' - '+amount.toLocaleString('fa-IR'));
+document.getElementById('invoiceName').value='';
+document.getElementById('invoiceAmount').value='';
+update();
+}
+
+function addNote(){
+let note=document.getElementById('noteText').value.trim();
+if(!note)return;
+notes.push(note);
+document.getElementById('noteText').value='';
+update();
+}
+
+function addEvent(){
+let name=document.getElementById('eventName').value.trim();
+let date=document.getElementById('eventDate').value;
+if(!name||!date)return alert('نام و تاریخ را وارد کن');
+events.push(date+' - '+name);
+document.getElementById('eventName').value='';
+update();
+}
+
+function addMeeting(){
+let title=document.getElementById('meetingTitle').value.trim();
+let person=document.getElementById('meetingPerson').value.trim();
+let date=document.getElementById('meetingDate').value;
+let time=document.getElementById('meetingTime').value;
+let description=document.getElementById('meetingDescription').value.trim();
+if(!title||!date||!time)return alert('عنوان، تاریخ و ساعت جلسه را وارد کن');
+meetings.push({title,person,date,time,description});
+['meetingTitle','meetingPerson','meetingDate','meetingTime','meetingDescription'].forEach(id=>document.getElementById(id).value='');
+update();
+}
+
+function renderMeetings(){
+let list=document.getElementById('meetingsList');
+list.innerHTML='';
+meetings.forEach((m,i)=>{
+let li=document.createElement('li');
+let info=document.createElement('span');
+info.textContent=m.title+' | '+m.person+' | '+m.date+' | '+m.time+' | '+m.description+' ';
+li.appendChild(info);
+let btn=document.createElement('button');
+btn.className='danger';
+btn.textContent='حذف';
+btn.onclick=()=>{meetings.splice(i,1);update()};
+li.appendChild(btn);
+list.appendChild(li);
+});
+}
+
+function addFine(){
+let person=document.getElementById('finePerson').value.trim();
+let amount=Number(document.getElementById('fineAmount').value);
+let reason=document.getElementById('fineReason').value.trim();
+let date=document.getElementById('fineDate').value;
+if(!person||amount<=0||!reason||!date)return alert('همه اطلاعات جریمه را کامل کن');
+fines.push({person,amount,reason,date,paid:false});
+['finePerson','fineAmount','fineReason','fineDate'].forEach(id=>document.getElementById(id).value='');
+update();
+}
+
+function renderFines(){
+let list=document.getElementById('finesList');
+list.innerHTML='';
+fines.forEach((f,i)=>{
+let li=document.createElement('li');
+let info=document.createElement('span');
+info.textContent=f.person+' | '+f.amount.toLocaleString('fa-IR')+' | '+f.reason+' | '+f.date+' | '+(f.paid?'پرداخت شده':'پرداخت نشده')+' ';
+li.appendChild(info);
+let pay=document.createElement('button');
+pay.className='action';
+pay.textContent=f.paid?'لغو پرداخت':'ثبت پرداخت';
+pay.onclick=()=>{
+f.paid=!f.paid;
+update();
+};
+li.appendChild(pay);
+let del=document.createElement('button');
+del.className='danger';
+del.textContent='حذف';
+del.onclick=()=>{fines.splice(i,1);update()};
+li.appendChild(del);
+list.appendChild(li);
+});
+}
+
+function saveProfile(){
+localStorage.setItem('username',document.getElementById('username').value);
+localStorage.setItem('job',document.getElementById('job').value);
+document.getElementById('profileResult').innerText='پروفایل ذخیره شد!';
+}
+
+function press(v){
+document.getElementById('display').value+=v;
+}
+function clearCalc(){
+document.getElementById('display').value='';
+}
+function delCalc(){
+let d=document.getElementById('display');
+d.value=d.value.slice(0,-1);
+}
+function calculate(){
+let d=document.getElementById('display');
+try{
+if(!/^[0-9+\-*/.() ]+$/.test(d.value))throw Error();
+let result=Function('"use strict";return ('+d.value+')')();
+if(!Number.isFinite(result))throw Error();
+d.value=result;
+}catch{d.value='خطا'}
+}
+function changeColor(){
+document.body.style.background=
+document.body.style.background==='#e9f8ef'?'#edf4fb':'#e9f8ef';
+}
+
+document.getElementById('username').value=localStorage.getItem('username')||'';
+document.getElementById('job').value=localStorage.getItem('job')||'';
+
+update();
+</script>
+</body>
+</html>
